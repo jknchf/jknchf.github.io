@@ -1,0 +1,29 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>JKN membership card check</title><link rel="stylesheet" href="app.css"></head>
+<body><div class="wrap">
+<div class="org">Jan Kalyan Nagar Co-operative Housing Federation<br>Membership card check</div>
+<div id="out"><div class="band wait">Checking…</div></div>
+</div>
+<script src="config.js"></script><script src="app.js"></script><script>
+(function () {
+  var out = JKN.$('out');
+  var id = JKN.q('id'), t = JKN.q('t');
+  if (!id || !t) { out.innerHTML = '<div class="band bad">✖ NOT VALID</div><p class="muted">This link is incomplete. Scan the QR code on the card again.</p>'; return; }
+  JKN.get({ api: 'check', id: id, t: t }).then(function (d) {
+    if (d.error) return JKN.fail(out, d.error);
+    var ts = '<div class="ts">Checked ' + JKN.esc(d.checkedAt) + '</div>';
+    if (d.state === 'valid') {
+      out.innerHTML = '<div class="band ok">✔ VALID MEMBER</div>' +
+        (d.photo ? '<img class="ph" alt="Member photo" src="' + d.photo + '">' : '') +
+        '<div class="lbl">Name</div><div class="val">' + JKN.esc(d.name) + '</div>' +
+        '<div class="lbl">Regn. No.</div><div class="val mono" style="color:#1a2a6c">' + JKN.esc(d.regNo) + '</div>' +
+        '<div class="lbl">Valid till</div><div class="val">' + JKN.esc(d.validTill) + '</div>' +
+        '<p class="muted" style="margin-top:16px">' + JKN.esc(d.sports) + '. Check that the face matches the person holding the card.</p>' + ts;
+    } else if (d.state === 'expired') {
+      out.innerHTML = '<div class="band bad">✖ CARD EXPIRED</div><p class="muted">This membership ended on ' + JKN.esc(d.validTill) + '. Please contact the Sports Committee.</p>' + ts;
+    } else {
+      out.innerHTML = '<div class="band bad">✖ NOT VALID</div><p class="muted">This card is not in the Federation\'s register, or it has been cancelled. Please contact the Sports Committee.</p>' + ts;
+    }
+  }).catch(function () { JKN.fail(out); });
+})();
+</script></body></html>

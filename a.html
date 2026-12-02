@@ -1,0 +1,53 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>JKN membership approval</title><link rel="stylesheet" href="app.css">
+<style>.idbox a{font-size:19px}.idbox{font-size:17px}</style></head>
+<body><div class="wrap">
+<div class="org">Jan Kalyan Nagar Co-operative Housing Federation<br>Membership approval</div>
+<div id="out"><p class="muted">Loading…</p></div>
+</div>
+<script src="config.js"></script><script src="app.js"></script><script>
+(function () {
+  var out = JKN.$('out');
+  var id = JKN.q('id'), k = JKN.q('k'), pre = JKN.q('act');
+  JKN.get({ api: 'application', id: id, k: k }).then(function (d) {
+    if (d.error) return JKN.fail(out, d.error);
+    var decided = d.status && d.status !== 'Pending';
+    var saved = localStorage.getItem('jknName') || '';
+    // The chosen button from the email comes first; the other two follow.
+    var acts = d.actions.slice().sort(function (x, y) { return (y.act === pre) - (x.act === pre); });
+    var cls = { approve: 'g', hold: 'a', reject: 'r' };
+    out.innerHTML =
+      '<h1>' + JKN.esc(d.name) + '</h1><div class="muted mono">' + JKN.esc(d.regNo) + '</div>' +
+      (d.photo ? '<img class="ph" alt="Applicant photo" src="' + d.photo + '">' : '') +
+      (decided ? '<div class="err" style="background:#fff4e5;color:#7a4b00">Already marked <b>' + JKN.esc(d.status) + '</b>' + (d.approvedBy ? ' by ' + JKN.esc(d.approvedBy) : '') + '.</div>' : '') +
+      (d.paid ? '<div class="box"><h2>① Find this payment in the bank statement</h2><div class="amt">' + JKN.esc(d.fee) + '</div>' +
+        '<div style="font-size:18px">UTR <b class="mono">' + (JKN.esc(d.utr) || '—') + '</b></div><div class="muted">' + JKN.esc(d.plan) + '</div></div>' +
+        '<div class="box idbox"><h2>② Check the ID</h2>' + d.idBox + '</div>' : '') +
+      '<div class="box" id="f"><h2>③ Decide</h2>' +
+      '<label for="by">Your name</label><input id="by" autocomplete="name" value="' + JKN.esc(saved) + '" placeholder="e.g. Ashok Mayekar">' +
+      '<label for="note">Note for the applicant <span class="muted">(only needed for Hold or Reject)</span></label><textarea id="note" rows="2"></textarea>' +
+      acts.map(function (a) { return '<button class="btn ' + cls[a.act] + '" data-a="' + a.act + '">' + JKN.esc(a.label) + '</button>'; }).join('') +
+      '</div><div id="res"></div>' +
+      '<details><summary>All application details</summary>' + d.details + '</details>';
+    Array.prototype.forEach.call(out.querySelectorAll('button[data-a]'), function (b) {
+      b.onclick = function () { go(b.getAttribute('data-a')); };
+    });
+  }).catch(function () { JKN.fail(out); });
+
+  function go(act) {
+    var by = JKN.$('by').value.trim(), note = JKN.$('note').value.trim(), res = JKN.$('res');
+    if (!by) { alert('Please type your name first.'); JKN.$('by').focus(); return; }
+    if (act !== 'approve' && !note) { alert('Please write a short note for the applicant.'); JKN.$('note').focus(); return; }
+    localStorage.setItem('jknName', by);
+    var btns = document.querySelectorAll('button[data-a]');
+    Array.prototype.forEach.call(btns, function (b) { b.disabled = true; });
+    res.innerHTML = '<p class="muted">Saving…</p>';
+    JKN.post({ id: id, k: k, act: act, by: by, note: note }).then(function (d) {
+      if (d.error) { Array.prototype.forEach.call(btns, function (b) { b.disabled = false; }); return JKN.fail(res, d.error); }
+      JKN.$('f').style.display = 'none';
+      res.innerHTML = '<div class="box done">' + d.html + '</div>'; // built and escaped by the script
+      window.scrollTo(0, 0);
+    }).catch(function () { Array.prototype.forEach.call(btns, function (b) { b.disabled = false; }); JKN.fail(res); });
+  }
+})();
+</script></body></html>
