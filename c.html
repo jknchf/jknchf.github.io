@@ -10,7 +10,7 @@
   var id = JKN.q('id'), t = JKN.q('t');
   if (!id || !t) { out.innerHTML = '<div class="band bad">✖ NOT VALID</div><p class="muted">This link is incomplete. Scan the QR code on the card again.</p>'; return; }
   var sample = (id === 'DEMO' && t === 'demo');
-  var load = sample ? Promise.resolve({ state: 'valid', name: 'Test Student', regNo: 'JKN-024', validTill: '02/12/2027',
+  var load = sample ? Promise.resolve({ state: 'valid', name: 'Sample Member', regNo: 'JKN-000', validTill: '02/12/2027',
       sports: 'Volleyball only', checkedAt: new Date().toLocaleString('en-IN') }) : JKN.get({ api: 'check', id: id, t: t });
   if (sample) document.querySelector('.org').insertAdjacentHTML('afterend', '<div class="band" style="background:#b26a00;font-size:16px;padding:10px 14px;margin-bottom:12px">SAMPLE CARD – for demonstration only</div>');
   load.then(function (d) {
