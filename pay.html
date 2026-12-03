@@ -9,7 +9,6 @@
   var out = JKN.$('out');
   JKN.get({ api: 'pay' }).then(function (d) {
     if (d.error) return JKN.fail(out, d.error);
-    var q = d.payload.replace(/^upi:\/\/pay\?/, '');
     var row = function (who, sub, a, b) { return '<tr><td><b>' + who + '</b><small>' + sub + '</small></td><td>' + a + '</td><td>' + b + '</td></tr>'; };
     var f = d.fees;
     out.innerHTML =
@@ -17,21 +16,12 @@
       row('Member society', '16 JKN buildings', JKN.esc(f[0].fee), JKN.esc(f[1].fee)) +
       row('Non-member', 'everyone else', JKN.esc(f[2].fee), JKN.esc(f[3].fee)) + '</table></div>' +
       '<div class="box"><h2>Pay to</h2><div style="font-size:22px;font-weight:800">' + JKN.esc(d.payee.toUpperCase()) + '</div>' +
-      '<div class="step"><b class="n">1</b><div>Tap your UPI app and type your amount.</div></div>' +
-      '<a class="btn n" href="gpay://upi/pay?' + q + '">Google Pay</a>' +
-      '<a class="btn n" href="phonepe://pay?' + q + '">PhonePe</a>' +
-      '<a class="btn n" href="paytmmp://pay?' + q + '">Paytm</a>' +
-      '<a class="btn line" href="' + JKN.esc(d.payload) + '">Other UPI app</a>' +
-      '<p class="muted">If the app refuses, save the QR code below and choose it from the gallery in your UPI app (Scan → gallery), or pay to this UPI ID:</p>' +
-      '<div class="mono" style="font-size:20px;font-weight:700;text-align:center">' + JKN.esc(d.upiId) + '</div>' +
-      '<button class="btn line" id="cp">Copy UPI ID</button>' +
+      '<div class="step"><b class="n">1</b><div><b>Scan</b> this QR code with your UPI app and type your amount. Paying on this same phone? Tap <b>Save QR code</b> (iPhone: press and hold the QR, then Save to Photos), then in your UPI app tap Scan → gallery and choose the saved picture.</div></div>' +
       '<img class="qr" alt="UPI QR code" src="' + d.qr + '">' +
-      '<a class="btn line" download="JKN_fee_QR.png" href="' + d.qr + '">Save QR code</a></div>' +
+      '<a class="btn n" download="JKN_fee_QR.png" href="' + d.qr + '">Save QR code</a>' +
+      '<p class="muted">The bank accepts only scanned payments, so app buttons or links to pay will not work. UPI ID for reference:</p>' +
+      '<div class="mono" style="font-size:20px;font-weight:700;text-align:center">' + JKN.esc(d.upiId) + '</div></div>' +
       '<div class="box"><div class="step"><b class="n">2</b><div>After paying, go back to the form and type the <b>12-digit UPI reference (UTR)</b> shown in your UPI app.</div></div></div>';
-    JKN.$('cp').onclick = function () {
-      var b = this;
-      navigator.clipboard.writeText(d.upiId).then(function () { b.textContent = 'Copied ✔'; });
-    };
   }).catch(function () { JKN.fail(out); });
 })();
 </script></body></html>
