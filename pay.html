@@ -21,7 +21,7 @@
       '<a class="btn n" download="JKN_fee_QR.png" href="' + d.qr + '">Save QR code</a>' +
       '<p class="muted">The bank accepts only scanned payments, so app buttons or links to pay will not work. UPI ID for reference:</p>' +
       '<div class="mono" style="font-size:20px;font-weight:700;text-align:center">' + JKN.esc(d.upiId) + '</div></div>' +
-      '<div class="box"><div class="step"><b class="n">2</b><div>After paying, go back to the form and type the <b>12-digit UPI reference (UTR)</b> shown in your UPI app.</div></div></div>';
+      '<div class="box"><div class="step"><b class="n">2</b><div>After paying, take a <b>screenshot</b> of the payment receipt in your UPI app, go back to the form and upload it. We read the transaction ID from it.</div></div></div>';
   }).catch(function () { JKN.fail(out); });
 })();
 </script></body></html>

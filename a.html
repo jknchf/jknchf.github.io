@@ -21,7 +21,7 @@
       (d.photo ? '<img class="ph" alt="Applicant photo" src="' + d.photo + '">' : '') +
       (decided ? '<div class="err" style="background:#fff4e5;color:#7a4b00">Already marked <b>' + JKN.esc(d.status) + '</b>' + (d.approvedBy ? ' by ' + JKN.esc(d.approvedBy) : '') + '.</div>' : '') +
       (d.paid ? '<div class="box"><h2>① Find this payment in the bank statement</h2><div class="amt">' + JKN.esc(d.fee) + '</div>' +
-        '<div style="font-size:18px">UTR <b class="mono">' + (JKN.esc(d.utr) || '—') + '</b></div><div class="muted">' + JKN.esc(d.plan) + '</div></div>' +
+        '<div style="font-size:18px">UTR <b class="mono">' + (JKN.esc(d.utr) || '—') + '</b></div>' + (d.payShot ? '<div><a href="' + JKN.esc(d.payShot) + '" target="_blank"><b>Open payment screenshot</b></a></div>' : '') + '<div class="muted">' + JKN.esc(d.plan) + '</div></div>' +
         '<div class="box idbox"><h2>② Check the ID</h2>' + d.idBox + '</div>' : '') +
       '<div class="box" id="f"><h2>③ Decide</h2>' +
       '<label for="by">Your name</label><input id="by" autocomplete="name" value="' + JKN.esc(saved) + '" placeholder="e.g. Ashok Mayekar">' +
